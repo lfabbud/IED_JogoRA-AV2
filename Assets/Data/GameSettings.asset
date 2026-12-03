@@ -16,10 +16,22 @@ MonoBehaviour:
   startingLives: 3
   celebrationSeconds: 4
   gameOverDelaySeconds: 1
-  testUnlockAllLevels: 1
-  testOnScreen: 1
+  testUnlockAllLevels: 0
+  testOnScreen: 0
   testTiltDegrees: 15
   followDeviceOrientation: 0
+  sceneFadeOutSeconds: 1
+  sceneFadeInSeconds: 1
+  screenFadeOutSeconds: 0.3
+  screenFadeInSeconds: 0.3
+  blackFadeOutSeconds: 1.2
+  blackFadeInSeconds: 1.2
+  appStartFadeSeconds: 1.5
+  buttonFadeSeconds: 0.3
+  occluderShader: {fileID: 4800000, guid: 021252ba182a94bd692878c7886c4e27, type: 3}
+  occluderOffsetPercent: 1
+  occluderAreaWidthPercent: 30
+  occluderAreaLengthPercent: 30
   arScale: 0.0846
   useAnchor: 1
   beltSpeed: 5
@@ -99,10 +111,12 @@ MonoBehaviour:
     percent: 15
   - minCoins: 30
     percent: 20
-  musicOpening: {fileID: 0}
+  musicOpening: {fileID: 8300000, guid: 5638ea9ceb8b44da8b70db269e5ef80d, type: 3}
   musicGame: {fileID: 8300000, guid: 5638ea9ceb8b44da8b70db269e5ef80d, type: 3}
   musicFadeInSeconds: 0.5
   musicFadeOutSeconds: 0.5
+  musicPauseVolume: 0.3
+  musicSearchVolume: 0.3
   sfxButton: {fileID: 8300000, guid: bb602473a7bb0440c85bb245cc9cc802, type: 3}
   sfxLaneLeft: {fileID: 0}
   sfxLaneRight: {fileID: 0}
@@ -122,12 +136,21 @@ MonoBehaviour:
   sfxLose: {fileID: 8300000, guid: a75f99c1496db4532bec15e72e5b855f, type: 3}
   sfxUnlock: {fileID: 8300000, guid: a92c984f2c4444d7aba1e6532c7e8fe0, type: 3}
   sfxSurfaceFound: {fileID: 8300000, guid: 16b3b28252d0b41ca98377d65efa5c2e, type: 3}
+  sfxSonar: {fileID: 8300000, guid: d7b7c3b45c23841938e411a12384e5a3, type: 3}
+  sonarIntervalSeconds: 2
+  sfxPosterFound: {fileID: 8300000, guid: e9b960aa00ab049dba17be3cccb67a89, type: 3}
+  sfxNewGames: {fileID: 8300000, guid: a92c984f2c4444d7aba1e6532c7e8fe0, type: 3}
+  sfxGamesMenu: {fileID: 8300000, guid: a92c984f2c4444d7aba1e6532c7e8fe0, type: 3}
+  sfxMainMenu: {fileID: 8300000, guid: ae4e04963e18e4c0f8e0da5060c0c9c6, type: 3}
+  mainMenuSoundDelaySeconds: 0.5
+  sfxPlayPoster: {fileID: 8300000, guid: a92c984f2c4444d7aba1e6532c7e8fe0, type: 3}
+  sfxPlayGame: {fileID: 8300000, guid: a92c984f2c4444d7aba1e6532c7e8fe0, type: 3}
   soundVolumes:
     masterGeral: 0.74
     music: 0.3
     footsteps: 0.4
     impact: 1
-    button: 0.78
+    button: 0.7
     laneLeft: 0.7
     laneRight: 0.7
     coin: 0.8
@@ -142,3 +165,10 @@ MonoBehaviour:
     lose: 0.753
     unlock: 1
     surfaceFound: 1
+    sonar: 0.8
+    posterFound: 1
+    newGames: 1
+    gamesMenu: 1
+    mainMenu: 1
+    playPoster: 1
+    playGame: 1

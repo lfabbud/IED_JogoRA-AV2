@@ -26,12 +26,42 @@ public class GameSettings : ScriptableObject
     public bool testUnlockAllLevels = true;
     [Tooltip("Testa o jogo na tela, sem AR: a esteira é colocada à frente da câmera, sem plano detectado e sem âncora. Desmarque antes do build final.")]
     public bool testOnScreen = false;
+    [Tooltip("Mostra a caixa 'Show boxes' (canto superior esquerdo) antes da corrida, que desenha as caixas dos assets e as pistas. Desmarque antes do build final.")]
+    public bool showBoxesButton = false;
     [Tooltip("Só no teste na tela: inclina a esteira para a câmera enxergar o topo dela de cima (0 = esteira reta, de frente).")]
     [Range(0f, 60f)] public float testTiltDegrees = 25f;
 
     [Header("Interface")]
     [Tooltip("Desmarcado: a interface fica sempre no leiaute vertical. Marcado: o leiaute gira com o aparelho (Orientation Layout).")]
     public bool followDeviceOrientation = false;
+
+    [Header("Fades (segundos; 0 = sem fade)")]
+    [Tooltip("Troca de cena: a interface da cena atual some para transparente (a câmera continua ligada) antes de a cena nova ser carregada.")]
+    [Min(0f)] public float sceneFadeOutSeconds = 1f;
+    [Tooltip("Troca de cena: a primeira tela da cena nova entra em fade.")]
+    [Min(0f)] public float sceneFadeInSeconds = 1f;
+    [Tooltip("Troca de tela dentro da cena: a tela que sai some por inteiro (se as duas telas têm o mesmo fundo, o fundo fica parado e só o conteúdo some).")]
+    [Min(0f)] public float screenFadeOutSeconds = 0.3f;
+    [Tooltip("Troca de tela dentro da cena: depois que a tela anterior sumiu, a nova entra em fade.")]
+    [Min(0f)] public float screenFadeInSeconds = 0.3f;
+    [Tooltip("'Sair' da pausa e 'voltar' do cupom: a tela escurece até o preto antes de o menu ser carregado.")]
+    [Min(0f)] public float blackFadeOutSeconds = 1.2f;
+    [Tooltip("'Sair' da pausa e 'voltar' do cupom: o menu sai do preto.")]
+    [Min(0f)] public float blackFadeInSeconds = 1.2f;
+    [Tooltip("Abertura do app: o menu sai do preto na primeira vez em que abre.")]
+    [Min(0f)] public float appStartFadeSeconds = 1.5f;
+    [Tooltip("Botões que aparecem e somem sozinhos (Posicionar, Tudo pronto!, Entendi): mesma duração para entrar e para sair.")]
+    [Min(0f)] public float buttonFadeSeconds = 0.3f;
+
+    [Header("Oclusão do chão")]
+    [Tooltip("Shader SHD_OclusaoChao. Cria, sob a esteira, um plano invisível que esconde o que está abaixo dele (os itens que sobem por baixo da esteira). Vazio: sem plano.")]
+    public Shader occluderShader;
+    [Tooltip("Altura do plano: a base do 3D da esteira menos este percentual da altura total do 3D da esteira. 1 = 1% abaixo. Valores negativos sobem o plano.")]
+    public float occluderOffsetPercent = 1f;
+    [Tooltip("Largura do plano (eixo X): 0 = a largura exata do 3D da esteira. Positivo alarga o plano, o mesmo percentual em cada lado; negativo estreita.")]
+    [Range(-50f, 300f)] public float occluderAreaWidthPercent = 10f;
+    [Tooltip("Comprimento do plano (eixo Z): 0 = o comprimento exato do 3D da esteira. Positivo estende o plano nas duas pontas; negativo encurta.")]
+    [Range(-50f, 300f)] public float occluderAreaLengthPercent = 10f;
 
     [Header("AR")]
     public float arScale = 0.0786f;
@@ -177,6 +207,10 @@ public class GameSettings : ScriptableObject
     public float musicFadeInSeconds = 1.5f;
     [Tooltip("Segundos para a trilha anterior sumir ao mudar de cena.")]
     public float musicFadeOutSeconds = 1f;
+    [Tooltip("Volume da trilha enquanto o jogo está pausado, como fração do volume normal. 0,25 = um quarto. A música não para.")]
+    [Range(0f, 1f)] public float musicPauseVolume = 0.25f;
+    [Tooltip("Volume da trilha no scanner, depois do \"Entendi\", enquanto procura um pôster (junto com o sonar), como fração do volume normal. Volta ao normal quando um pôster é encontrado.")]
+    [Range(0f, 1f)] public float musicSearchVolume = 0.3f;
 
     [Header("Sons")]
     [Tooltip("Toca em todo botão apertado (menu, telas do jogo, lista de fases). Os botões esquerda, direita e pular do jogo não usam este som.")]
@@ -204,6 +238,24 @@ public class GameSettings : ScriptableObject
     public AudioClip sfxUnlock;
     [Tooltip("Toca quando a tela de posicionar encontra uma superfície.")]
     public AudioClip sfxSurfaceFound;
+    [Tooltip("Ping de sonar da cena do scanner. Toca em repetição, a cada 'Sonar Interval Seconds', enquanto o scanner procura um pôster. Para quando um pôster é encontrado.")]
+    public AudioClip sfxSonar;
+    [Tooltip("Segundos entre um ping de sonar e o seguinte. 2 = um ping a cada 2 segundos.")]
+    [Min(0.2f)] public float sonarIntervalSeconds = 2f;
+    [Tooltip("Toca cada vez que um pôster é encontrado (também nas vezes seguintes). O Sfx Unlock continua tocando só na primeira vez.")]
+    public AudioClip sfxPosterFound;
+    [Tooltip("Menu (cena 1): botão \"novos jogos\" (leva ao scanner). Vazio: toca o Sfx Button.")]
+    public AudioClip sfxNewGames;
+    [Tooltip("Menu (cena 1): botão \"menu de jogos\" (abre os pôsteres). Vazio: toca o Sfx Button.")]
+    public AudioClip sfxGamesMenu;
+    [Tooltip("Menu (cena 1): toca toda vez que a tela do menu principal aparece (ao abrir a cena e ao voltar do menu de jogos). Vazio: sem som.")]
+    public AudioClip sfxMainMenu;
+    [Tooltip("Segundos de atraso extra do Sfx Main Menu. O som já espera o fade da tela terminar; este tempo é somado a essa espera. 0 = toca no instante em que o fade termina.")]
+    [Min(0f)] public float mainMenuSoundDelaySeconds = 0f;
+    [Tooltip("Menu (cena 1): botão \"jogar\" do pôster desbloqueado. Vazio: toca o Sfx Button.")]
+    public AudioClip sfxPlayPoster;
+    [Tooltip("Scanner (cena 2): botão \"vamos jogar!\" do aviso de fase desbloqueada. Vazio: toca o Sfx Button.")]
+    public AudioClip sfxPlayGame;
 
     // Volume de todos os sons (0 a 1). Volume final de cada som = Master Geral x a barra do som. 1 = volume do arquivo; só dá para abaixar.
     [System.Serializable]
@@ -231,6 +283,13 @@ public class GameSettings : ScriptableObject
         [Range(0f, 1f)] public float lose = 1f;
         [Range(0f, 1f)] public float unlock = 1f;
         [Range(0f, 1f)] public float surfaceFound = 1f;
+        [Range(0f, 1f)] public float sonar = 1f;
+        [Range(0f, 1f)] public float posterFound = 1f;
+        [Range(0f, 1f)] public float newGames = 1f;
+        [Range(0f, 1f)] public float gamesMenu = 1f;
+        [Range(0f, 1f)] public float mainMenu = 1f;
+        [Range(0f, 1f)] public float playPoster = 1f;
+        [Range(0f, 1f)] public float playGame = 1f;
     }
 
     [Header("Volume de cada som")]

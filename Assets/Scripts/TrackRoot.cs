@@ -23,6 +23,7 @@ public class TrackRoot : MonoBehaviour, IPhasePreview
     LevelConfig level;
     Material beltMat;
     GameObject beltModel;
+    GameObject occluder;
     float beltTile = 2f;
     static readonly HashSet<string> warned = new HashSet<string>();
     static readonly List<Quaternion> validRots = new List<Quaternion>();
@@ -180,6 +181,7 @@ public class TrackRoot : MonoBehaviour, IPhasePreview
         if (h != null) DestroyImmediate(h.gameObject);
         items.Clear();
         beltModel = null;
+        occluder = null;
         beltMat = null;
         if (limitsObj != null) DestroyImmediate(limitsObj);
         limitsObj = null;
@@ -212,8 +214,14 @@ public class TrackRoot : MonoBehaviour, IPhasePreview
         beltTile = Mathf.Max(0.01f, s.beltTextureTileLength);
         if (beltModel != null) Kill(beltModel);
         beltModel = null;
+        if (occluder != null) Kill(occluder);
+        occluder = null;
         beltMat = null;
-        if (level.beltPrefab != null) BuildBeltModel();
+        if (level.beltPrefab != null)
+        {
+            BuildBeltModel();
+            BuildOccluder();
+        }
         else if (!Application.isPlaying)
         {
             beltRenderer.forceRenderingOff = false;
@@ -333,6 +341,31 @@ public class TrackRoot : MonoBehaviour, IPhasePreview
                     Warn("belt-width", "Esteira " + level.displayName + ": a Fita tem " + fb.size.x.ToString("0.00") + " de largura; as 5 pistas pedem " + (s.laneWidth * 5f).ToString("0.00") + ".");
             }
         }
+    }
+
+    // Plano de oclusão sob a esteira inteira: invisível, só bloqueia o que está abaixo dele (itens que sobem por baixo da esteira).
+    // Altura = base do 3D da esteira menos Occluder Offset Percent da altura do 3D; largura e comprimento = os do 3D da esteira com o ajuste de área (Game Settings > Oclusão do chão).
+    void BuildOccluder()
+    {
+        if (s == null || s.occluderShader == null || beltModel == null) return;
+        Bounds b;
+        if (!BeltItem.LocalBounds(transform, beltModel.transform, out b)) return;
+
+        float y = b.min.y - b.size.y * s.occluderOffsetPercent * 0.01f;
+        float w = Mathf.Max(0.01f, b.size.x * (1f + 2f * s.occluderAreaWidthPercent * 0.01f));
+        float len = Mathf.Max(0.01f, b.size.z * (1f + 2f * s.occluderAreaLengthPercent * 0.01f));
+
+        occluder = GameObject.CreatePrimitive(PrimitiveType.Quad);
+        occluder.name = "OclusaoChao";
+        Kill(occluder.GetComponent<Collider>());
+        occluder.transform.SetParent(Holder, false);
+        occluder.transform.localPosition = new Vector3(b.center.x, y, b.center.z);
+        occluder.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+        occluder.transform.localScale = new Vector3(w, len, 1f);
+        var r = occluder.GetComponent<Renderer>();
+        r.sharedMaterial = new Material(s.occluderShader);
+        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        r.receiveShadows = false;
     }
 
     // Corpo e painel da esteira 3D: cada peça recebe a cor da fase (a Fita tem a sua, tratada abaixo).

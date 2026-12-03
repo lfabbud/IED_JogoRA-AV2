@@ -14,8 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: epoca
   displayName: "\xC9poca"
-  posterImageName: "\xC9poca"
+  posterImageName: Epoca
   brandLogo: {fileID: 21300000, guid: be9acbd75cdea4e82ae90634a800747e, type: 3}
+  posterImage: {fileID: 21300000, guid: 67be057d5f6794f5e8c2fa0e3fb599de, type: 3}
+  posterImageLocked: {fileID: 21300000, guid: 26459e23301b248cf80fda5b1f101dd1, type: 3}
   introText: "Ajude a Lu a chegar ao final deste percurso.\n\nQuanto mais moedas
     conseguir coletar, mais desconto ir\xE1 conseguir no produto especialmente escolhido
     para voc\xEA!"
@@ -24,8 +26,9 @@ MonoBehaviour:
     produto <b>{marca}</b>."
   scannerUnlockedMessage: "O jogo da {marca} \nfoi desbloqueado!"
   scannerRevisitMessage: Jogo da {marca}
+  scannerPlayMessage: "Toque no bot\xE3o para jogar"
   themeColor: {r: 0.84313726, g: 0.39607844, b: 0.54509807, a: 1}
-  accentColor: {r: 0.9764706, g: 0.83137256, b: 0.8901961, a: 1}
+  accentColor: {r: 0.84313726, g: 0.39607844, b: 0.54509807, a: 1}
   trackColor: {r: 0.8156863, g: 0.60784316, b: 0.972549, a: 1}
   bodyColor: {r: 0.827451, g: 0.06666667, b: 0.36078432, a: 1}
   panelColor: {r: 0.95686275, g: 0.6901961, b: 0.7921569, a: 1}

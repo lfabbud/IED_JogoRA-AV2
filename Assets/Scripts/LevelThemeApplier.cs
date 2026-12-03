@@ -11,7 +11,6 @@ public class LevelThemeApplier : MonoBehaviour, IPhasePreview
     public Graphic[] accentGraphics;
     public TMP_Text[] themeTexts;
     public Image[] logoImages;
-    public OnboardingPanel onboarding;
     public TMP_FontAsset buttonFont;
     public TMP_FontAsset infoFont;
     public TMP_FontAsset bodyFont;
@@ -172,18 +171,32 @@ public class LevelThemeApplier : MonoBehaviour, IPhasePreview
         }
     }
 
+    // Botões de ação do HUD (esquerda, direita, pular e pausa): continuam coloridos pela fase.
+    HudController hudRef;
+
+    // Botão com texto dentro, fora os botões de ação do HUD: não recebe cor do tema (fundo e texto ficam como estão na cena).
+    bool IsTextButtonPart(Component c)
+    {
+        if (c == null) return false;
+        var b = c.GetComponentInParent<Button>(true);
+        if (b == null) return false;
+        if (hudRef != null && (b == hudRef.leftButton || b == hudRef.rightButton || b == hudRef.jumpButton || b == hudRef.pauseButton)) return false;
+        return b.GetComponentInChildren<TMP_Text>(true) != null;
+    }
+
     void ApplyColors(Color theme, Color accent, Color text)
     {
+        hudRef = FindFirstObjectByType<HudController>(FindObjectsInactive.Include);
         Tint(themeGraphics, theme);
         Tint(accentGraphics, accent);
         if (themeTexts != null)
         {
             foreach (var t in themeTexts)
             {
+                if (IsTextButtonPart(t)) continue;
                 if (t) { var n = new Color(text.r, text.g, text.b, t.color.a); if (t.color != n) { Rec(t); t.color = n; } }
             }
         }
-        if (onboarding) onboarding.SetDotColors(accent);
     }
 
     void SetLogo(Sprite logo)
@@ -199,11 +212,12 @@ public class LevelThemeApplier : MonoBehaviour, IPhasePreview
         }
     }
 
-    static void Tint(Graphic[] graphics, Color c)
+    void Tint(Graphic[] graphics, Color c)
     {
         if (graphics == null) return;
         foreach (var g in graphics)
         {
+            if (IsTextButtonPart(g)) continue;
             if (g) { var n = new Color(c.r, c.g, c.b, g.color.a); if (g.color != n) { Rec(g); g.color = n; } }
         }
     }

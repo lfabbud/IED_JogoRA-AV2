@@ -18,62 +18,62 @@ MonoBehaviour:
     m_Storage: []
   m_Images:
   - m_SerializedGuid:
-      m_GuidLow: 4876288892223517714
-      m_GuidHigh: 4727793549349924523
+      m_GuidLow: 4613994628564441862
+      m_GuidHigh: 6324879441939071637
     m_SerializedTextureGuid:
-      m_GuidLow: 4915521912671817331
-      m_GuidHigh: 3987728214757726747
-    m_Size: {x: 47.315144, y: 84.1}
-    m_SpecifySize: 1
-    m_Name: Epoca
-    m_Texture: {fileID: 0}
-  - m_SerializedGuid:
-      m_GuidLow: 5101590292157111152
-      m_GuidHigh: 4795214965069939882
-    m_SerializedTextureGuid:
-      m_GuidLow: 15297149449542198462
-      m_GuidHigh: 11166510684313482793
-    m_Size: {x: 48.042126, y: 84.1}
-    m_SpecifySize: 1
-    m_Name: Estante
-    m_Texture: {fileID: 0}
-  - m_SerializedGuid:
-      m_GuidLow: 4652720456673743038
-      m_GuidHigh: 1780200727156906383
-    m_SerializedTextureGuid:
-      m_GuidLow: 2606297971893410850
-      m_GuidHigh: 7755957290166730217
-    m_Size: {x: 56.10319, y: 84.1}
+      m_GuidLow: 11846518598829362249
+      m_GuidHigh: 15643549813887881513
+    m_Size: {x: 0.297, y: 0.42029244}
     m_SpecifySize: 1
     m_Name: Goyta
     m_Texture: {fileID: 0}
   - m_SerializedGuid:
-      m_GuidLow: 5003074809436510316
-      m_GuidHigh: 15079425779543792045
+      m_GuidLow: 4904254880836682169
+      m_GuidHigh: 3009568051997799813
     m_SerializedTextureGuid:
-      m_GuidLow: 16486507945216316849
-      m_GuidHigh: 3238802517147950905
-    m_Size: {x: 63.322353, y: 84.1}
-    m_SpecifySize: 1
-    m_Name: Kabum
-    m_Texture: {fileID: 0}
-  - m_SerializedGuid:
-      m_GuidLow: 5656186930403387430
-      m_GuidHigh: 2474632142540506037
-    m_SerializedTextureGuid:
-      m_GuidLow: 8394832938671294256
-      m_GuidHigh: 10256571775134731705
-    m_Size: {x: 62.93141, y: 84.1}
+      m_GuidLow: 1510675203783578418
+      m_GuidHigh: 11318511973179048152
+    m_Size: {x: 0.297, y: 0.42029244}
     m_SpecifySize: 1
     m_Name: Magalu
     m_Texture: {fileID: 0}
   - m_SerializedGuid:
-      m_GuidLow: 5230383050097160982
-      m_GuidHigh: 11995877038704281010
+      m_GuidLow: 5020386845143974884
+      m_GuidHigh: 968360177399702180
     m_SerializedTextureGuid:
-      m_GuidLow: 15276301895741420589
-      m_GuidHigh: 17380093045723151385
-    m_Size: {x: 56.10319, y: 84.1}
+      m_GuidLow: 17624506527111309320
+      m_GuidHigh: 319180075933404392
+    m_Size: {x: 0.297, y: 0.42029244}
+    m_SpecifySize: 1
+    m_Name: Estante
+    m_Texture: {fileID: 0}
+  - m_SerializedGuid:
+      m_GuidLow: 5518941950579201191
+      m_GuidHigh: 12072038073553855923
+    m_SerializedTextureGuid:
+      m_GuidLow: 10733590184634221949
+      m_GuidHigh: 16040050830295614184
+    m_Size: {x: 0.297, y: 0.42029244}
+    m_SpecifySize: 1
+    m_Name: Epoca
+    m_Texture: {fileID: 0}
+  - m_SerializedGuid:
+      m_GuidLow: 5678460422937874225
+      m_GuidHigh: 15313727398966021000
+    m_SerializedTextureGuid:
+      m_GuidLow: 12993900463268830830
+      m_GuidHigh: 16557147593064381130
+    m_Size: {x: 0.297, y: 0.42029244}
+    m_SpecifySize: 1
+    m_Name: Kabum
+    m_Texture: {fileID: 0}
+  - m_SerializedGuid:
+      m_GuidLow: 5099708058134272126
+      m_GuidHigh: 16175781461129403024
+    m_SerializedTextureGuid:
+      m_GuidLow: 4944141196492541316
+      m_GuidHigh: 4038737167731583883
+    m_Size: {x: 0.297, y: 0.42029244}
     m_SpecifySize: 1
     m_Name: Netshoes
     m_Texture: {fileID: 0}

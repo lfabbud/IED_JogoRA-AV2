@@ -35,8 +35,8 @@ public class OnboardingPanel : MonoBehaviour
     {
         if (wired) return;
         wired = true;
-        if (previousButton) previousButton.onClick.AddListener(() => Show(index - 1));
-        if (nextButton) nextButton.onClick.AddListener(() => Show(index + 1));
+        if (previousButton) previousButton.onClick.AddListener(() => Show(index - 1, true));
+        if (nextButton) nextButton.onClick.AddListener(() => Show(index + 1, true));
         if (startButton) startButton.onClick.AddListener(Finish);
         if (closeButton) closeButton.onClick.AddListener(Finish);
     }
@@ -49,14 +49,17 @@ public class OnboardingPanel : MonoBehaviour
         if (isActiveAndEnabled) Show(index);
     }
 
-    void Show(int i)
+    // animate: ao passar de página, a página que sai e a que entra fazem fade (duração em Game Settings > Screen Fade Seconds).
+    void Show(int i, bool animate = false)
     {
         if (pages == null || pages.Length == 0) return;
         int last = pages.Length - 1;
         index = Mathf.Clamp(i, 0, last);
         for (int k = 0; k < pages.Length; k++)
         {
-            if (pages[k]) pages[k].SetActive(k == index);
+            if (!pages[k]) continue;
+            if (animate) ScreenFade.SetActive(pages[k], k == index);
+            else ScreenFade.SetActiveNow(pages[k], k == index);
         }
         if (dots != null)
         {

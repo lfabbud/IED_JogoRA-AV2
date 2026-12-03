@@ -3,7 +3,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Cards de fim de partida: game over (tentar de novo / fases / escanear), vitória (mensagem, moedas,
+// Cards de fim de partida: game over (tentar de novo / menu), vitória (mensagem, moedas,
 // objeto 3D do desconto, botão do cupom) e a tela do cupom com o QR Code de exemplo.
 public class ResultScreen : MonoBehaviour, IPhasePreview
 {
@@ -14,16 +14,14 @@ public class ResultScreen : MonoBehaviour, IPhasePreview
     public GameObject gameOverScreen;
     public TMP_Text gameOverCoinsText;
     public Button retryButton;
-    public Button gameOverPhasesButton;
-    public Button gameOverScannerButton;
+    public Button gameOverMenuButton;
 
     [Header("Vitória")]
     public GameObject victoryScreen;
     public TMP_Text victoryCoinsText;
     public GameObject productGroup;
     public Button couponButton;
-    public Button victoryPhasesButton;
-    public Button victoryScannerButton;
+    public Button victoryMenuButton;
 
     [Header("Cupom")]
     public GameObject couponScreen;
@@ -31,8 +29,6 @@ public class ResultScreen : MonoBehaviour, IPhasePreview
 
     // "Tentar de novo": o RunnerGame recomeça a partida com a esteira no mesmo lugar.
     public event Action RetryRequested;
-    // "Fases": o RunnerGame abre a lista de fases dentro do jogo.
-    public event Action PhasesRequested;
 
     LevelConfig level;
     int coins;
@@ -41,14 +37,12 @@ public class ResultScreen : MonoBehaviour, IPhasePreview
     void Start()
     {
         retryButton.onClick.AddListener(() => { if (RetryRequested != null) RetryRequested(); });
-        gameOverPhasesButton.onClick.AddListener(() => { if (PhasesRequested != null) PhasesRequested(); });
-        gameOverScannerButton.onClick.AddListener(Nav.LoadScanner);
+        if (gameOverMenuButton) gameOverMenuButton.onClick.AddListener(Nav.LoadMenuBlack);
 
         couponButton.onClick.AddListener(ShowCoupon);
-        victoryPhasesButton.onClick.AddListener(() => { if (PhasesRequested != null) PhasesRequested(); });
-        victoryScannerButton.onClick.AddListener(Nav.LoadScanner);
+        if (victoryMenuButton) victoryMenuButton.onClick.AddListener(Nav.LoadMenuBlack);
 
-        couponBackButton.onClick.AddListener(() => ui.Show(victoryScreen));
+        couponBackButton.onClick.AddListener(Nav.LoadMenuBlack);
     }
 
     // Pré-visualização na Scene: textos de vitória, cupom e game over com a fase escolhida e a maior faixa de desconto.

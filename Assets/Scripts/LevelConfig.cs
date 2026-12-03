@@ -52,6 +52,10 @@ public class LevelConfig : ScriptableObject
     public string displayName = "Goyta";
     public string posterImageName = "Goyta";
     public Sprite brandLogo;
+    [Tooltip("Pôster do jogo no menu de jogos, quando a fase já foi encontrada (desbloqueada).")]
+    public Sprite posterImage;
+    [Tooltip("Versão alternativa do pôster no menu de jogos, quando a fase ainda não foi encontrada. Vazio: aparece a silhueta do logo.")]
+    public Sprite posterImageLocked;
 
     [Header("Textos (use {marca}, {desconto} e {moedas})")]
     [TextArea] public string introText = "";
@@ -59,6 +63,8 @@ public class LevelConfig : ScriptableObject
     [TextArea] public string couponMessage = "Apresente este QR Code e ganhe {desconto}% de desconto em {marca}.";
     [TextArea] public string scannerUnlockedMessage = "Fase {marca} desbloqueada!";
     [TextArea] public string scannerRevisitMessage = "Fase {marca}";
+    [Tooltip("Segunda caixa de texto do aviso da cena do scanner. Preenche o objeto de texto chamado ScannerPlayMessage.")]
+    [TextArea] public string scannerPlayMessage = "Toque no botão para jogar";
 
     [Header("Cores")]
     public Color themeColor = new Color(0.08f, 0.08f, 0.12f, 1f);

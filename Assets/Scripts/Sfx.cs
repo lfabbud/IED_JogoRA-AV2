@@ -34,7 +34,8 @@ public class Sfx : MonoBehaviour
     static float buttonVolume = 1f;
 
     // Liga o som de botão em todos os Button da cena (inclusive os desativados), menos os filhos de "exclude".
-    public static void HookButtons(AudioClip clip, Transform exclude = null, float volume = 1f)
+    // "skip": botões que têm som próprio (ver HookSpecific) e não recebem o som de botão comum.
+    public static void HookButtons(AudioClip clip, Transform exclude = null, float volume = 1f, Button[] skip = null)
     {
         buttonClip = clip;
         buttonVolume = volume;
@@ -42,8 +43,30 @@ public class Sfx : MonoBehaviour
         foreach (var b in Object.FindObjectsByType<Button>(FindObjectsInactive.Include, FindObjectsSortMode.None))
         {
             if (exclude != null && b.transform.IsChildOf(exclude)) continue;
+            if (skip != null && System.Array.IndexOf(skip, b) >= 0) continue;
             b.onClick.AddListener(PlayButton);
         }
+    }
+
+    // Som próprio de um botão. Vazio: o botão toca o som de botão comum. O som termina inteiro mesmo que o botão troque de cena.
+    public static void HookSpecific(Button b, AudioClip clip, float volume = 1f)
+    {
+        if (b == null) return;
+        if (clip == null) b.onClick.AddListener(PlayButton);
+        else b.onClick.AddListener(() => PlayPersistent(clip, volume));
+    }
+
+    // Toca o som num objeto que sobrevive à troca de cena (usado pelos botões que mudam de cena).
+    public static void PlayPersistent(AudioClip clip, float volume = 1f)
+    {
+        if (clip == null) return;
+        var go = new GameObject("SfxPersistente");
+        Object.DontDestroyOnLoad(go);
+        var src = go.AddComponent<AudioSource>();
+        src.playOnAwake = false;
+        src.spatialBlend = 0f;
+        src.PlayOneShot(clip, volume * Volume);
+        Object.Destroy(go, clip.length + 0.5f);
     }
 
     public static void PlayButton()

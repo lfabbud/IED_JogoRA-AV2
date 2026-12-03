@@ -6,8 +6,14 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/SCN_Base.unity
-    guid: 99c9720ab356a0642a771bea13969a05
+    path: Assets/Scenes/SCN_1.Menu.unity
+    guid: ad118048c94ec4e479190fed0574c3f2
+  - enabled: 1
+    path: Assets/Scenes/SCN_2.Scanner.unity
+    guid: 3bd5999b06b534ece853aa3ae2ac18c7
+  - enabled: 1
+    path: Assets/Scenes/SCN_3.Jogo.unity
+    guid: db27c1795c00a402cb210561abfd7c9b
   m_configObjects:
     UnityEditor.XR.ARCore.ARCoreSettings: {fileID: 11400000, guid: 68ecca095ab394a1a922ac04bd3bb8c5, type: 2}
     UnityEditor.XR.ARKit.ARKitSettings: {fileID: 11400000, guid: 256ac4874c5ab4acd8dae2caebe31708, type: 2}

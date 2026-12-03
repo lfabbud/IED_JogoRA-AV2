@@ -7,7 +7,7 @@ using UnityEngine.XR.ARFoundation;
 using TMPro;
 
 // Cena de jogo (única, parametrizada pela fase escolhida).
-// Fluxo: introdução > onboarding (só na 1ª vez) > posicionar a esteira > esteira aterrissa (TrackLanding) > Lu aquecendo, esperando o toque na tela >
+// Fluxo: introdução > posicionar a esteira > esteira aterrissa (TrackLanding) > Lu aquecendo, esperando o botão "Tudo pronto!" >
 // HUD desliza para dentro > contagem regressiva > corrida > resultado. "Tentar de novo" recomeça no mesmo lugar.
 public class RunnerGame : MonoBehaviour
 {
@@ -23,7 +23,6 @@ public class RunnerGame : MonoBehaviour
     public LevelThemeApplier theme;
     public ResultScreen results;
     public HudController hud;
-    public OnboardingPanel onboarding;
     public UiScreens ui;
 
     [Header("Telas")]
@@ -35,12 +34,13 @@ public class RunnerGame : MonoBehaviour
     [Header("Botões")]
     public Button playButton;
     public Button placeButton;
+    [Tooltip("Botão \"Tudo pronto!\": aparece com a Lu aquecendo e, ao tocar, começa a contagem. Vazio: a contagem começa tocando na tela.")]
+    public Button readyButton;
     public Button resumeButton;
     public Button restartButton;
     public Button menuButton;
-    [Tooltip("Opcional: botão de trocar de fase na tela de pause.")]
+    [Tooltip("Botão \"menu jogos\" da tela de pause: abre o Menu direto no menu de jogos.")]
     public Button pausePhasesButton;
-    public Button placementReviewButton;
 
     [Header("Textos da tela (um objeto de texto para cada mensagem)")]
     [Tooltip("Tela de posicionar, enquanto procura uma superfície.")]
@@ -89,7 +89,6 @@ public class RunnerGame : MonoBehaviour
     float hitAnimLeft;
     int lastAlertSecond;
     bool jumpAnimActive;
-    bool reviewingOnboarding;
 
     void Start()
     {
@@ -107,6 +106,7 @@ public class RunnerGame : MonoBehaviour
         // Cópia dos dados: valores alterados em jogo valem só para esta cópia, nunca para o asset do projeto.
         settings = Instantiate(catalog.settings);
         Sfx.Volume = settings.soundVolumes.masterGeral;
+        ScreenFade.Configure(settings);
         ShowText(null);
         Sfx.HookButtons(settings.sfxButton, hud != null && hud.controlsRoot != null ? hud.controlsRoot.transform : null, settings.soundVolumes.button);
         MusicPlayer.Play(settings.musicGame, settings.soundVolumes.masterGeral * settings.soundVolumes.music, settings.musicFadeInSeconds, settings.musicFadeOutSeconds);
@@ -115,31 +115,33 @@ public class RunnerGame : MonoBehaviour
 
         playButton.onClick.AddListener(OnPlayPressed);
         placeButton.onClick.AddListener(OnPlacePressed);
+        if (readyButton) readyButton.onClick.AddListener(OnReadyPressed);
         resumeButton.onClick.AddListener(Resume);
         restartButton.onClick.AddListener(RestartInPlace);
         menuButton.onClick.AddListener(ToMenu);
-        if (placementReviewButton) placementReviewButton.onClick.AddListener(ReviewOnboarding);
 
         hud.LeftPressed += () => { if (lu != null) lu.MoveLeft(); };
         hud.RightPressed += () => { if (lu != null) lu.MoveRight(); };
         hud.JumpPressed += () => { if (lu != null) lu.Jump(); };
         hud.PausePressed += Pause;
 
-        onboarding.Finished += OnOnboardingFinished;
         results.RetryRequested += RestartInPlace;
 
-        boxesToggle = gameObject.AddComponent<ShowBoxesToggle>();
-        boxesToggle.Changed += on =>
+        if (settings.showBoxesButton)
         {
-            showBoxes = on;
-            if (track != null) track.ShowBoxes = on;
-        };
+            boxesToggle = gameObject.AddComponent<ShowBoxesToggle>();
+            boxesToggle.Changed += on =>
+            {
+                showBoxes = on;
+                if (track != null) track.ShowBoxes = on;
+            };
+        }
         picker = gameObject.AddComponent<PhasePicker>();
         picker.Chosen += SwitchLevel;
-        results.PhasesRequested += ShowPhases;
-        if (pausePhasesButton) pausePhasesButton.onClick.AddListener(ShowPhases);
+        if (pausePhasesButton) pausePhasesButton.onClick.AddListener(ToMenuPhases);
 
         pauseScreen.SetActive(false);
+        if (readyButton) ScreenFade.SetActiveNow(readyButton.gameObject, false);
         ui.Show(introScreen);
         state = State.Intro;
     }
@@ -150,37 +152,18 @@ public class RunnerGame : MonoBehaviour
         AudioListener.pause = false;
     }
 
-    // ---------- onboarding e posicionamento ----------
+    // ---------- posicionamento ----------
 
     void OnPlayPressed()
     {
-        if (SaveSystem.OnboardingSeen(SaveSystem.GameOnboarding)) BeginPlacement();
-        else ui.Show(onboarding.gameObject);
-    }
-
-    // Botão no HUD da tela de posicionar: rever o onboarding.
-    void ReviewOnboarding()
-    {
-        if (state != State.Placing) return;
-        reviewingOnboarding = true;
-        ui.Show(onboarding.gameObject);
-    }
-
-    void OnOnboardingFinished()
-    {
-        SaveSystem.MarkOnboardingSeen(SaveSystem.GameOnboarding);
-        if (reviewingOnboarding)
-        {
-            reviewingOnboarding = false;
-            ui.Show(placementScreen);
-        }
-        else BeginPlacement();
+        BeginPlacement();
     }
 
     void BeginPlacement()
     {
         state = State.Placing;
         ui.Show(placementScreen);
+        ScreenFade.SetActiveNow(placeButton.gameObject, true);
         placeButton.interactable = false;
         placer.onScreenTest = settings.testOnScreen;
         placer.Begin();
@@ -189,6 +172,7 @@ public class RunnerGame : MonoBehaviour
     void OnPlacePressed()
     {
         if (state != State.Placing || !placer.HasPose) return;
+        ScreenFade.ShowButton(placeButton.gameObject, false);
 
         Pose pose = placer.CurrentPose;
         Vector3 forward = Vector3.ProjectOnPlane(placer.arCamera.transform.forward, Vector3.up);
@@ -285,7 +269,15 @@ public class RunnerGame : MonoBehaviour
         SetLuVisible(true);
         PlayState("Aquecimento");
 
+        bool hudWasOn = hudScreen != null && hudScreen.activeSelf;
         ui.Show(hudScreen);
+        if (readyButton)
+        {
+            // Com o HUD entrando em fade, o botão acompanha o fade do HUD; com o HUD já na tela (tentar de novo), ele entra em fade sozinho.
+            ScreenFade.SetActiveNow(readyButton.gameObject, false);
+            if (hudWasOn) ScreenFade.ShowButton(readyButton.gameObject, true);
+            else ScreenFade.SetActiveNow(readyButton.gameObject, true);
+        }
         hud.ConfigureTimer(settings);
         hud.SetControlsVisible(false);
         hud.SetLives(lives);
@@ -315,10 +307,33 @@ public class RunnerGame : MonoBehaviour
         if (t.activeSelf != want) t.SetActive(want);
     }
 
+    // Os números da contagem (3, 2, 1) ficam brancos; o "Vai!" usa a cor de destaque (Accent Color) da fase atual.
+    void TintCountdown()
+    {
+        if (textCountdown != null)
+            foreach (var t in textCountdown) TintText(t, Color.white);
+        if (level != null) TintText(textGo, level.accentColor);
+    }
+
+    static void TintText(GameObject go, Color c)
+    {
+        if (go == null) return;
+        foreach (var t in go.GetComponentsInChildren<TMP_Text>(true))
+            t.color = new Color(c.r, c.g, c.b, t.color.a);
+    }
+
+    void OnReadyPressed()
+    {
+        if (state != State.Ready) return;
+        StartCoroutine(CountdownRoutine());
+    }
+
     IEnumerator CountdownRoutine()
     {
         state = State.Countdown;
+        if (readyButton) ScreenFade.ShowButton(readyButton.gameObject, false);
         ShowText(null);
+        TintCountdown();
 
         PlayState("Preparo");
         // Com um som único da contagem (Sfx Countdown), ele toca uma vez junto com o primeiro número e não há bips.
@@ -385,7 +400,7 @@ public class RunnerGame : MonoBehaviour
         else if (state == State.Ready)
         {
             readyTimer += Time.deltaTime;
-            if (readyTimer > 0.4f && TapThisFrame()) StartCoroutine(CountdownRoutine());
+            if (readyButton == null && readyTimer > 0.4f && TapThisFrame()) StartCoroutine(CountdownRoutine());
         }
         else if (state == State.Running)
         {
@@ -737,14 +752,17 @@ public class RunnerGame : MonoBehaviour
         if (state != State.Running) return;
         Time.timeScale = 0f;
         AudioListener.pause = true;
-        pauseScreen.SetActive(true);
+        // A música não para: só abaixa o volume enquanto está pausado.
+        if (settings != null) MusicPlayer.Duck(settings.musicPauseVolume, settings.musicFadeOutSeconds);
+        ScreenFade.SetActive(pauseScreen, true);
     }
 
     void Resume()
     {
         Time.timeScale = 1f;
         AudioListener.pause = false;
-        pauseScreen.SetActive(false);
+        if (settings != null) MusicPlayer.Duck(1f, settings.musicFadeInSeconds);
+        ScreenFade.SetActive(pauseScreen, false);
     }
 
     // "Tentar de novo" e "Reiniciar" (pause): a esteira fica no mesmo lugar e a partida recomeça com a Lu aquecendo.
@@ -758,7 +776,14 @@ public class RunnerGame : MonoBehaviour
     void ToMenu()
     {
         Resume();
-        Nav.LoadMenu();
+        Nav.LoadMenuBlack();
+    }
+
+    // "Menu jogos" da tela de pause: retoma o tempo e o som e abre o Menu já no menu de jogos.
+    void ToMenuPhases()
+    {
+        Resume();
+        Nav.LoadMenuPhases();
     }
 
     // Teste na tela: só a altura muda. O centro da esteira sobe ou desce até ficar no centro vertical da tela;

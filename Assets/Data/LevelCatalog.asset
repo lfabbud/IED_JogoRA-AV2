@@ -20,3 +20,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 8e8d6433aa71f4743ac8e985a7ce7039, type: 2}
   - {fileID: 11400000, guid: 39976d6462fc74186aff2dcde8832b6b, type: 2}
   - {fileID: 11400000, guid: f6b5488fd2a384d1c846368b8d13a154, type: 2}
+  neutralThemeColor: {r: 1, g: 1, b: 1, a: 1}
+  neutralAccentColor: {r: 1, g: 1, b: 1, a: 1}
+  neutralTextColor: {r: 0.4509804, g: 0.2784314, b: 0.7882353, a: 1}
+  neutralLogo: {fileID: 0}
